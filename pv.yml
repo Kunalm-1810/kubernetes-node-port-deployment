@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolume  
+metadata:
+  name: pv0002  
+spec:
+  capacity:
+    storage: 5Gi  
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: slow
+  hostPath:
+    path: /tmp/data/pv0002/

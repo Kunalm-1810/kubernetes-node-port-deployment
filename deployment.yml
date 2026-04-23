@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deploy-home-lab
+  labels:
+    app: node
+    env: dev
+
+spec:
+  replicas: 2
+  strategy: 
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector: 
+    matchLabels:
+      app: node
+      env: dev
+  template:
+    metadata: 
+      labels:
+        app: node
+        env: dev  
+    spec:
+      containers:
+        - name: node-home-lab
+          image: kunalmane/privatenov2025:v4
+          envFrom:
+            - configMapRef:
+                name: node-configmap
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "250m"
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          volumeMounts:
+            - name: node-logs
+              mountPath: /app/logs
+           # - name: node-config
+           #   mountPath: /app/config
+          livenessProbe:
+              httpGet:
+                path: /health 
+                port: 3000
+              initialDelaySeconds: 10
+              periodSeconds: 10
+              timeoutSeconds: 2
+              failureThreshold: 3 
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            timeoutSeconds: 2
+            periodSeconds: 5
+    
+      imagePullSecrets:
+        - name: home-lab-secret
+      volumes:
+        - name: node-logs
+          persistentVolumeClaim:
+            claimName: pvc0002
+       # - name: node-config
+        #  configMap:
+         #   name: node-configmap
+
